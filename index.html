@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="งบรายเดือน">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>งบประมาณรายเดือน</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--tx:#111;--mut:#5f5f66;--line:#d1d1d6;--ac:#0060cc;--bad:#c4141c;--ok:#146c2e;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mut:#a5a5ad;--line:#3a3a3c;--ac:#4da3ff;--bad:#ff7b72;--ok:#5fd37d;--on:#000}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:1rem/1.5 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+header,main{max-width:1000px;margin:auto;padding:12px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+header{padding-top:max(12px,env(safe-area-inset-top))}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:1.25rem;margin:8px 0}h2{font-size:1.05rem;margin:0 0 8px}h1,h2{text-wrap:balance}
+html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+label>input:not([type=checkbox]),label>select{display:block;margin-top:6px}
+@media (hover:hover){button:hover:not([aria-pressed=true]):not(.pri){border-color:var(--ac)}.pri:hover{filter:brightness(1.1)}}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:10px;z-index:3}
+.month{display:grid;grid-template-columns:48px 1fr 48px;gap:8px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+input,select{width:100%;min-width:0;padding:8px 10px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px}
+button{padding:8px 14px;cursor:pointer;touch-action:manipulation;transition:transform .1s ease-out}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
+.del{color:var(--bad)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px;min-width:0}
+.grid{display:grid;gap:12px}.grid>.card{margin:0}.grid{margin-bottom:12px}
+@media (min-width:700px){.grid{grid-template-columns:1fr 1fr;align-items:start}}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.row>div:first-child{min-width:0;flex:1}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mut{color:var(--mut);font-size:.875rem}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-size:1.5rem;font-weight:700}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}dd{margin:0;text-align:right}
+label{display:block;margin-bottom:10px}
+label.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.875rem}th,td{padding:6px 4px;border-top:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin-bottom:8px}
+.cal button{padding:2px 0;min-height:48px;line-height:1.2;border-radius:8px}
+.cal button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.cal small{display:block;font-size:.62rem;font-variant-numeric:tabular-nums;overflow:hidden}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav a{min-height:50px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--mut);font-size:.875rem;border-radius:10px;text-align:center}
+nav a[aria-current=page]{color:var(--ac);font-weight:700}
+dialog{width:min(560px,100% - 16px);max-height:92dvh;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--tx);padding:16px;overscroll-behavior:contain}
+dialog::backdrop{background:#0008}
+.err{color:var(--bad);margin:8px 0}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:2}
+#msg:empty{display:none}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none;opacity:.7}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-skip>ข้ามไปเนื้อหา</a>
+<header>
+  <h1>งบประมาณรายเดือน</h1>
+  <div class="month">
+    <button data-act="prev" aria-label="เดือนก่อนหน้า">‹</button>
+    <input type="month" id="ym" aria-label="เลือกเดือน">
+    <button data-act="next" aria-label="เดือนถัดไป">›</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<nav aria-label="หน้าหลัก">
+  <a href="#overview">ภาพรวม</a><a href="#planning">วางแผน</a><a href="#actual">เงินจริง</a><a href="#history">ประวัติ</a>
+</nav>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script id="core">
+// Pure logic. Money is integer satang. Dates are local "YYYY-MM-DD" strings.
+const SCHEMA = 1;
+const TYPES = ['once','daily','weekly','monthly','custom'];
+const pad = n => String(n).padStart(2,'0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const daysIn = ym => { const [y,m] = ym.split('-').map(Number); return new Date(y,m,0).getDate(); };
+const dateOf = (ym,d) => ym + '-' + pad(d);
+const dayOf = date => Number(date.slice(8));
+const weekdayOf = date => { const [y,m,d] = date.split('-').map(Number); return new Date(y,m-1,d).getDay(); };
+const shiftMonth = (ym,n) => { const [y,m] = ym.split('-').map(Number); const t = new Date(y,m-1+n,1); return t.getFullYear()+'-'+pad(t.getMonth()+1); };
+const allDays = ym => Array.from({length:daysIn(ym)},(_,i)=>i+1);
+const sum = (list,f) => list.reduce((a,x)=>a+f(x),0);
+
+function toSatang(text, allowZero){
+  const s = String(text).replace(/[,\s]/g,'');
+  if (s === '' && allowZero) return 0;
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(s)) return null;
+  const [a,b=''] = s.split('.');
+  const v = Number(a)*100 + Number((b+'00').slice(0,2));
+  return v > 0 || allowZero ? v : null;
+}
+const emptyMonth = () => ({budget:{initial:0,plannedExtra:0,savings:0,reserve:0},appliedRuleIds:[],planItems:[],transactions:[]});
+const newState = () => ({schemaVersion:SCHEMA, rules:[], months:{},
+  categories:['อาหาร','เดินทาง','ที่พัก','ค่าน้ำ ค่าไฟ อินเทอร์เน็ต','การศึกษา','ของใช้','สุขภาพ','บันเทิง','อื่น ๆ'].map((name,i)=>({id:'c'+(i+1),name}))});
+
+function ruleDays(rule, ym){
+  if (rule.type === 'daily') return allDays(ym);
+  if (rule.type === 'weekly') return allDays(ym).filter(d=>rule.weekdays.includes(weekdayOf(dateOf(ym,d))));
+  return [Math.min(rule.dayOfMonth, daysIn(ym))];
+}
+// Mutates month; each rule is generated at most once per month.
+function applyRules(state, ym, month){
+  let changed = false;
+  for (const r of state.rules){
+    if (!r.active || ym < r.startMonth || (r.endMonth && ym > r.endMonth) || month.appliedRuleIds.includes(r.id)) continue;
+    month.planItems.push({id:uid(), name:r.name, categoryId:r.categoryId, type:r.type, defaultAmount:r.amount, ruleId:r.id,
+      weekdays:r.weekdays||[], occurrences:ruleDays(r,ym).map(d=>({id:uid(),date:dateOf(ym,d),amount:r.amount}))});
+    month.appliedRuleIds.push(r.id);
+    changed = true;
+  }
+  return changed;
+}
+// Copies non-rule items. daily/weekly are regenerated; other types keep day numbers (clamped, same-day amounts summed).
+function copyPlan(source, target, ym){
+  const have = new Set(target.planItems.map(i=>i.lineage||i.id));
+  let n = 0;
+  for (const it of source.planItems){
+    const lineage = it.lineage || it.id;
+    if (it.ruleId || have.has(lineage)) continue;
+    const byDay = new Map();
+    if (it.type === 'daily' || (it.type === 'weekly' && it.weekdays.length)){
+      const days = it.type === 'daily' ? allDays(ym) : ruleDays(it, ym);
+      for (const d of days) byDay.set(d, it.defaultAmount);
+    } else for (const o of it.occurrences){
+      const d = Math.min(dayOf(o.date), daysIn(ym));
+      byDay.set(d, (byDay.get(d)||0) + o.amount);
+    }
+    if (!byDay.size) continue;
+    target.planItems.push({...it, id:uid(), lineage, weekdays:[...it.weekdays],
+      occurrences:[...byDay].sort((a,b)=>a[0]-b[0]).map(([d,amount])=>({id:uid(),date:dateOf(ym,d),amount}))});
+    n++;
+  }
+  return n;
+}
+function totals(m){
+  const b = m.budget;
+  const planned = sum(m.planItems, i=>sum(i.occurrences, o=>o.amount));
+  const expense = sum(m.transactions.filter(t=>t.kind==='expense'), t=>t.amount);
+  const income = sum(m.transactions.filter(t=>t.kind==='income'), t=>t.amount);
+  const spendable = b.initial + b.plannedExtra - b.savings - b.reserve;
+  const planLeft = spendable - planned;
+  const actualLeft = b.initial + income - b.savings - b.reserve - expense;
+  return {spendable, planned, expense, income, planLeft, actualLeft, spendDiff:planned-expense, leftDiff:actualLeft-planLeft};
+}
+function byCategory(m){
+  const map = new Map();
+  const row = id => map.get(id) || map.set(id,{id,planned:0,actual:0}).get(id);
+  for (const i of m.planItems) row(i.categoryId).planned += sum(i.occurrences,o=>o.amount);
+  for (const t of m.transactions) if (t.kind==='expense') row(t.categoryId).actual += t.amount;
+  return [...map.values()];
+}
+const linkedTx = (m,occId) => m.transactions.find(t=>t.planRef && t.planRef.occurrenceId===occId);
+// Drops plan links whose occurrence no longer exists; the money record stays.
+function unlinkOrphans(m){
+  const ids = new Set(m.planItems.flatMap(i=>i.occurrences.map(o=>i.id+'/'+o.id)));
+  for (const t of m.transactions) if (t.planRef && !ids.has(t.planRef.itemId+'/'+t.planRef.occurrenceId)) delete t.planRef;
+}
+const isEmptyMonth = m => !m.planItems.length && !m.transactions.length && !m.appliedRuleIds.length && !Object.values(m.budget).some(Boolean);
+
+// Trust boundary: used for both stored data and imported files. Throws on anything unexpected.
+function validate(s){
+  const need = (c,w) => { if (!c) throw new Error('ข้อมูลไม่ถูกต้อง: '+w); };
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+  const str = v => typeof v === 'string' && v.length <= 500;
+  const id = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v);
+  const money = v => Number.isSafeInteger(v) && v >= 0 && v <= 1e12;
+  const ymOk = v => typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+  const days = v => Array.isArray(v) && v.every(d=>Number.isInteger(d)&&d>=0&&d<=6);
+  const list = (v,w) => { need(Array.isArray(v),w); const seen = new Set(); for (const x of v){ need(obj(x)&&id(x.id)&&!seen.has(x.id),w+' id'); seen.add(x.id); } return v; };
+  need(obj(s) && s.schemaVersion === SCHEMA, 'schemaVersion');
+  const cats = new Set(list(s.categories,'categories').map(c=>{ need(str(c.name),'category name'); return c.id; }));
+  for (const r of list(s.rules,'rules')) need(str(r.name) && cats.has(r.categoryId) && money(r.amount) && ['daily','weekly','monthly'].includes(r.type)
+    && ymOk(r.startMonth) && (!r.endMonth || ymOk(r.endMonth)) && typeof r.active === 'boolean' && days(r.weekdays)
+    && (r.type !== 'monthly' || (Number.isInteger(r.dayOfMonth) && r.dayOfMonth>=1 && r.dayOfMonth<=31)), 'rule');
+  need(obj(s.months),'months');
+  for (const [ym,m] of Object.entries(s.months)){
+    need(ymOk(ym) && obj(m) && obj(m.budget),'month');
+    for (const k of ['initial','plannedExtra','savings','reserve']) need(money(m.budget[k]),'budget');
+    need(Array.isArray(m.appliedRuleIds) && m.appliedRuleIds.every(id),'appliedRuleIds');
+    const inMonth = d => typeof d === 'string' && d.slice(0,8) === ym+'-' && /^\d\d$/.test(d.slice(8)) && dayOf(d)>=1 && dayOf(d)<=daysIn(ym);
+    const refs = new Set();
+    for (const i of list(m.planItems,'planItems')){
+      need(str(i.name) && cats.has(i.categoryId) && TYPES.includes(i.type) && money(i.defaultAmount) && days(i.weekdays)
+        && (i.ruleId===undefined||id(i.ruleId)) && (i.lineage===undefined||id(i.lineage)),'plan item');
+      for (const o of list(i.occurrences,'occurrences')){ need(inMonth(o.date) && money(o.amount),'occurrence'); refs.add(i.id+'/'+o.id); }
+    }
+    const used = new Set();
+    for (const t of list(m.transactions,'transactions')){
+      need((t.kind==='income'||t.kind==='expense') && inMonth(t.date) && money(t.amount) && str(t.note)
+        && (t.kind==='income' ? t.categoryId==='' : cats.has(t.categoryId)),'transaction');
+      if (t.planRef !== undefined){
+        const k = obj(t.planRef) && t.planRef.itemId+'/'+t.planRef.occurrenceId;
+        need(t.kind==='expense' && refs.has(k) && !used.has(k),'planRef'); used.add(k);
+      }
+    }
+  }
+  return s;
+}
+</script>
+
+<script id="app">
+const KEY = 'budget-planner.v1';
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB'});
+const baht = v => nf.format(v/100);
+const money = (v,sign) => `<span class="num ${v<0?'neg':sign&&v>0?'pos':''}">${baht(v)}</span>`;
+const plain = v => v ? String(v/100) : '';
+const dateFmt = new Intl.DateTimeFormat('th-TH',{weekday:'short',day:'numeric',month:'short'});
+const monthFmt = new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric'});
+const showDate = d => { const [y,m,x] = d.split('-').map(Number); return dateFmt.format(new Date(y,m-1,x)); };
+const showMonth = ym => { const [y,m] = ym.split('-').map(Number); return monthFmt.format(new Date(y,m-1,1)); };
+const now = new Date();
+const today = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+const WD = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const TYPE_NAMES = {once:'ครั้งเดียว',daily:'รายวัน',weekly:'รายสัปดาห์',monthly:'รายเดือน',custom:'เลือกวันเอง'};
+let ym = today.slice(0,7), state, broken = null, calDay = 0, draft = null, timer;
+
+function load(){
+  broken = null;
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); state = raw === null ? newState() : validate(JSON.parse(raw)); }
+  catch (e) { broken = {raw, why:e.message}; state = newState(); }
+}
+function toast(text){ $('#msg').textContent = text; clearTimeout(timer); timer = setTimeout(()=>$('#msg').textContent='', 5000); }
+function persist(next){
+  try { localStorage.setItem(KEY, JSON.stringify(next)); }
+  catch (e) { alert('บันทึกไม่สำเร็จ การเปลี่ยนแปลงนี้ไม่ถูกบันทึก (พื้นที่เต็มหรือเบราว์เซอร์ปิดการเก็บข้อมูล)'); return false; }
+  state = next; return true;
+}
+// All writes go through here: mutate a copy, save, and only then adopt it.
+function commit(fn, at = ym){
+  const next = structuredClone(state);
+  const m = next.months[at] || (next.months[at] = emptyMonth());
+  fn(m, next);
+  for (const [k,v] of Object.entries(next.months)) if (isEmptyMonth(v)) delete next.months[k];
+  const ok = persist(next);
+  if (ok) render();
+  return ok;
+}
+const view = () => state.months[ym] || emptyMonth();
+const catName = id => (state.categories.find(c=>c.id===id)||{}).name || '';
+const catOptions = sel => state.categories.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}</option>`).join('');
+const btn = (act,label,id='',cls='',aria='') => `<button type="button" class="${cls}" data-act="${act}" data-id="${id}" ${aria?`aria-label="${esc(aria)}"`:''}>${label}</button>`;
+const dl = rows => '<dl>'+rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>';
+const card = (title,body) => `<section class="card"><h2>${title}</h2>${body}</section>`;
+const empty = text => `<p class="mut">${text}</p>`;
+
+function openMonth(next){
+  if (!/^\d{4}-\d\d$/.test(next)) return render();
+  ym = next; calDay = 0;
+  if (!broken){
+    const probe = structuredClone(view());
+    if (applyRules(state, ym, probe) && commit((m,s)=>applyRules(s,ym,m))) return;
+  }
+  render();
+}
+
+const pages = {
+  overview(m){
+    const t = totals(m), b = m.budget;
+    const cats = byCategory(m);
+    return `<div class="grid">${card('เงินเหลือตามแผน', `<div class="big">${money(t.planLeft)}</div>`)}${card('เงินเหลือจริง', `<div class="big">${money(t.actualLeft)}</div>`)}</div>
+    <div class="grid">${card('เปรียบเทียบแผนกับจริง', dl([
+      ['ค่าใช้จ่ายตามแผน',money(t.planned)],['ค่าใช้จ่ายจริง',money(t.expense)],['ส่วนต่างรายจ่าย (แผน − จริง)',money(t.spendDiff,true)],
+      ['ส่วนต่างเงินเหลือ (จริง − แผน)',money(t.leftDiff,true)],['รายรับจริงที่บันทึก',money(t.income)]])
+      +empty('เงินเหลือจริงนับรายรับเพิ่มเติมเมื่อบันทึกเป็นรายรับจริงแล้วเท่านั้น'))}
+    ${card('งบเดือนนี้', dl([['งบเริ่มต้น',money(b.initial)],['รายรับเพิ่มเติมตามแผน',money(b.plannedExtra)],['เงินเก็บ',money(b.savings)],['เงินสำรอง',money(b.reserve)],['เงินที่นำมาใช้จริง','<strong>'+money(t.spendable)+'</strong>']])
+      +'<p>'+btn('budget','แก้ไขงบ','','pri')+'</p>')}</div>
+    ${card('สรุปตามหมวดหมู่', cats.length ? `<div class="tw"><table><thead><tr><th>หมวด</th><th>แผน</th><th>จริง</th><th>แผน − จริง</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(catName(c.id))}</td><td>${money(c.planned)}</td><td>${money(c.actual)}</td><td>${money(c.planned-c.actual,true)}</td></tr>`).join('')}</tbody></table></div>` : empty('ยังไม่มีรายการ'))}`;
+  },
+  planning(m){
+    const dayTotal = {};
+    for (const i of m.planItems) for (const o of i.occurrences) dayTotal[dayOf(o.date)] = (dayTotal[dayOf(o.date)]||0) + o.amount;
+    const dayList = calDay ? m.planItems.flatMap(i=>i.occurrences.filter(o=>dayOf(o.date)===calDay).map(o=>`<div class="row"><div>${esc(i.name)}</div>${money(o.amount)}${btn('plan','แก้ไข',i.id)}</div>`)).join('') : '';
+    const sources = Object.keys(state.months).filter(k=>k!==ym && state.months[k].planItems.some(i=>!i.ruleId)).sort().reverse();
+    return `<div class="bar">${btn('plan','+ เพิ่มรายการแผน','','pri')}${btn('cats','หมวดหมู่')}</div>
+    <div class="grid">${card('ปฏิทินแผน', calendar(d=>({pressed:calDay===d, text:dayTotal[d]?short(dayTotal[d]):'', act:'calday', label:dayTotal[d]?baht(dayTotal[d]):''}))
+      + (calDay ? `<strong>${showDate(dateOf(ym,calDay))}: ${money(dayTotal[calDay]||0)}</strong>${dayList}` : empty('แตะวันที่เพื่อดูรายการ')))}
+    ${card('รายการตามแผน', dl([['รวมตามแผน',money(totals(m).planned)]]) + (m.planItems.map(i=>`<div class="row"><div><strong>${esc(i.name)}</strong><div class="mut">${esc(catName(i.categoryId))} · ${TYPE_NAMES[i.type]}${i.ruleId?' · จากกฎประจำ':''} · ${i.occurrences.length} วัน</div>${money(sum(i.occurrences,o=>o.amount))}</div><div class="acts">${btn('plan','แก้ไข',i.id,'','แก้ไข '+i.name)}${btn('delPlan','ลบ',i.id,'del','ลบ '+i.name)}</div></div>`).join('') || empty('ยังไม่มีแผน กด “+ เพิ่มรายการแผน”')))}</div>
+    ${card('กฎรายการประจำ', empty('กฎสร้างรายการให้เดือนละครั้งเมื่อเปิดเดือน การแก้หรือลบกฎไม่เปลี่ยนเดือนที่สร้างแล้ว') + state.rules.map(r=>`<div class="row"><div><strong>${esc(r.name)}</strong><div class="mut">${TYPE_NAMES[r.type]} · ${money(r.amount)} · เริ่ม ${showMonth(r.startMonth)}${r.endMonth?' ถึง '+showMonth(r.endMonth):''}${r.active?'':' · หยุดใช้'}</div></div><div class="acts">${btn('rule','แก้ไข',r.id)}${btn('delRule','ลบ',r.id,'del')}</div></div>`).join(''))}
+    ${card('คัดลอกแผนมาเดือนนี้', sources.length ? `<label>จากเดือน<select id="copyFrom">${sources.map(k=>`<option value="${k}">${showMonth(k)}</option>`).join('')}</select></label>${btn('copy','คัดลอกแผน')}` + empty('ไม่คัดลอกรายการจากกฎและเงินจริง รายวันและรายสัปดาห์ใช้ยอดตั้งต้นกับวันของเดือนใหม่ ประเภทอื่นใช้เลขวันเดิม') : empty('ไม่มีเดือนอื่นที่มีแผนให้คัดลอก'))}`;
+  },
+  actual(m){
+    const t = totals(m);
+    const pending = m.planItems.flatMap(i=>i.occurrences.filter(o=>!linkedTx(m,o.id)).map(o=>({i,o}))).sort((a,b)=>a.o.date.localeCompare(b.o.date));
+    const txs = [...m.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+    return `${card('เงินเหลือจริง', `<div class="big">${money(t.actualLeft)}</div>` + dl([['รายรับจริง',money(t.income)],['รายจ่ายจริง',money(t.expense)]]))}
+    <div class="bar">${btn('addExp','+ รายจ่าย','','pri')}${btn('addInc','+ รายรับ')}</div>
+    <div class="grid">${card('จากแผน (ยังไม่บันทึก '+pending.length+')', pending.map(({i,o})=>`<div class="row"><div>${esc(i.name)}<div class="mut">${showDate(o.date)} · ${money(o.amount)}</div></div>${btn('fromPlan','บันทึกจ่าย',i.id+'/'+o.id,'','บันทึกจ่าย '+i.name+' '+showDate(o.date))}</div>`).join('') || empty('ไม่มีรายการค้างบันทึก'))}
+    ${card('รายการเงินจริง', txs.map(x=>`<div class="row"><div><strong>${esc(x.note || (x.kind==='income'?'รายรับ':catName(x.categoryId)))}</strong><div class="mut">${showDate(x.date)} · ${x.kind==='income'?'รายรับ':esc(catName(x.categoryId))}${x.planRef?' · จากแผน':''}</div><span class="num ${x.kind==='income'?'pos':''}">${x.kind==='income'?'+':'−'}${baht(x.amount)}</span></div><div class="acts">${btn('editTx','แก้ไข',x.id)}${btn('delTx','ลบ',x.id,'del')}</div></div>`).join('') || empty('ยังไม่มีรายการ'))}</div>`;
+  },
+  history(){
+    const keys = Object.keys(state.months).sort().reverse();
+    return `${card('ประวัติรายเดือน', keys.map(k=>{ const t = totals(state.months[k]); return `<div class="row"><div><strong>${showMonth(k)}</strong>${dl([['จ่ายตามแผน',money(t.planned)],['จ่ายจริง',money(t.expense)],['เหลือตามแผน',money(t.planLeft)],['เหลือจริง',money(t.actualLeft)]])}</div>${btn('goto','เปิด',k,'','เปิด '+showMonth(k))}</div>`; }).join('') || empty('ยังไม่มีข้อมูล'))}
+    ${card('สำรองและกู้คืนข้อมูล', empty('ข้อมูลอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ควร Export เก็บไว้เป็นประจำ') + `<div class="bar">${btn('export','Export (สำรอง)','','pri')}</div><label>Import (กู้คืน แทนที่ข้อมูลทั้งหมด)<input type="file" id="file" accept=".json,application/json"></label>${btn('reset','รีเซ็ตข้อมูลทั้งหมด','','del')}`)}`;
+  }
+};
+
+const short = v => new Intl.NumberFormat('th-TH',{maximumFractionDigits:v>=1000000?1:0, notation:v>=1000000?'compact':'standard'}).format(v/100);
+function calendar(cell){
+  const blanks = weekdayOf(dateOf(ym,1));
+  return '<div class="cal">' + WD.map(d=>`<span class="mut">${d}</span>`).join('') + '<span></span>'.repeat(blanks)
+    + allDays(ym).map(d=>{ const c = cell(d); return `<button type="button" data-act="${c.act}" data-id="${d}" aria-pressed="${c.pressed}" aria-label="${esc(showDate(dateOf(ym,d))+' '+c.label)}">${d}<small>${c.text||'&nbsp;'}</small></button>`; }).join('') + '</div>';
+}
+const page = () => pages[location.hash.slice(1)] ? location.hash.slice(1) : 'overview';
+function render(){
+  $('#ym').value = ym;
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+page() ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  if (broken){
+    $('#main').innerHTML = card('อ่านข้อมูลที่บันทึกไว้ไม่ได้', `<p class="err">${esc(broken.why)}</p><p>แอปยังไม่ได้เขียนทับข้อมูลเดิม ให้ดาวน์โหลดเก็บไว้ก่อน</p><div class="bar">${broken.raw!==null?btn('exportRaw','ดาวน์โหลดข้อมูลเดิม','','pri'):''}</div><label>Import ไฟล์สำรอง<input type="file" id="file" accept=".json,application/json"></label>${btn('reset','รีเซ็ตข้อมูลทั้งหมด','','del')}`);
+    return;
+  }
+  keepFocus($('#main'), ()=>$('#main').innerHTML = pages[page()](view()));
+}
+// Redrawing replaces buttons; put focus back on the same control.
+function keepFocus(root, draw){
+  const a = document.activeElement, sel = a && root.contains(a) && a.dataset.act ? `[data-act="${a.dataset.act}"][data-id="${a.dataset.id||''}"]` : '';
+  draw();
+  const next = sel && root.querySelector(sel); if (next) next.focus({preventScroll:true});
+}
+
+/* ---------- dialogs ---------- */
+function dialog(title, body, onSave){
+  const d = $('#dlg');
+  d.innerHTML = `<form novalidate><h2 id="dlgTitle">${title}</h2>${body}<p class="err" role="alert" id="err"></p><div class="bar">${onSave?'<button class="pri" type="submit">บันทึก</button>':''}${btn('close',onSave?'ยกเลิก':'ปิด')}</div></form>`;
+  d.querySelector('form').onsubmit = e => { e.preventDefault(); if (!onSave) return; const problem = onSave(e.target.elements); if (problem) $('#err').textContent = problem; else if (problem === '') d.close(); };
+  if (!d.open) d.showModal();
+}
+// onSave returns an error text, '' to close, or null to stay open silently.
+const done = ok => ok ? '' : null;
+const amountField = (name,label,value) => `<label>${label}<input name="${name}" inputmode="decimal" autocomplete="off" value="${value}" placeholder="0.00"></label>`;
+
+function budgetForm(){
+  const b = view().budget;
+  const fields = {initial:'งบเริ่มต้น (บาท)',plannedExtra:'รายรับเพิ่มเติมตามแผน',savings:'เงินเก็บ',reserve:'เงินสำรอง'};
+  dialog('งบ '+showMonth(ym), Object.entries(fields).map(([k,l])=>amountField(k,l,plain(b[k]))).join(''), f=>{
+    const v = {};
+    for (const k in fields){ v[k] = toSatang(f[k].value,true); if (v[k]===null) return fields[k]+': ใส่ตัวเลขไม่ติดลบ ทศนิยมไม่เกิน 2 ตำแหน่ง'; }
+    return done(commit(m=>m.budget=v));
+  });
+}
+
+function planForm(itemId){
+  const it = view().planItems.find(i=>i.id===itemId);
+  draft = {itemId:it&&it.id, type:it?it.type:'custom', amount:it?plain(it.defaultAmount):'', weekdays:new Set(it?it.weekdays:[]),
+    sel:new Set(), ids:{}, own:{}};
+  if (it) for (const o of it.occurrences){ const d = dayOf(o.date); draft.sel.add(d); draft.ids[d] = o.id; if (o.amount!==it.defaultAmount) draft.own[d] = String(o.amount/100); }
+  dialog(it?'แก้ไขแผน':'เพิ่มรายการแผน', `<label>ชื่อรายการ<input name="title" maxlength="100" autocomplete="off" value="${it?esc(it.name):''}"></label>
+    <label>หมวดหมู่<select name="cat">${catOptions(it&&it.categoryId)}</select></label>
+    <label>ประเภท<select name="type" id="ptype">${TYPES.map(t=>`<option value="${t}" ${t===draft.type?'selected':''}>${TYPE_NAMES[t]}</option>`).join('')}</select></label>
+    ${amountField('amount','จำนวนเงินต่อครั้ง (บาท)',draft.amount)}
+    <div id="picker"></div>
+    ${it?'':'<label class="chk" id="repeatRow"><input type="checkbox" name="repeat">ทำซ้ำทุกเดือน (สร้างกฎรายการประจำ)</label>'}`, f=>{
+    const name = f.title.value.trim(), amount = toSatang(f.amount.value);
+    if (!name) return 'ใส่ชื่อรายการ';
+    if (amount===null) return 'จำนวนเงินต้องมากกว่า 0 ทศนิยมไม่เกิน 2 ตำแหน่ง';
+    if (!draft.sel.size) return 'เลือกวันที่อย่างน้อย 1 วัน';
+    const occurrences = [];
+    for (const d of [...draft.sel].sort((a,b)=>a-b)){
+      const own = draft.own[d];
+      const v = own===undefined || own==='' ? amount : toSatang(own);
+      if (v===null) return `ยอดของวันที่ ${d} ไม่ถูกต้อง`;
+      occurrences.push({id:draft.ids[d]||uid(), date:dateOf(ym,d), amount:v});
+    }
+    const repeat = f.repeat && f.repeat.checked && ['daily','weekly','monthly'].includes(draft.type);
+    if (repeat && draft.type==='weekly' && !draft.weekdays.size) return 'กฎรายสัปดาห์ต้องเลือกวันประจำสัปดาห์';
+    const keep = new Set(occurrences.map(o=>o.id));
+    const lost = it ? it.occurrences.filter(o=>!keep.has(o.id) && linkedTx(view(),o.id)).length : 0;
+    if (lost && !confirm(`วันที่ที่เอาออกมีเงินจริงผูกอยู่ ${lost} รายการ เงินจริงจะยังอยู่ แต่จะไม่ผูกกับแผน ต้องการบันทึกหรือไม่?`)) return null;
+    return done(commit((m,s)=>{
+      const data = {name, categoryId:f.cat.value, type:draft.type, defaultAmount:amount, weekdays:draft.type==='weekly'?[...draft.weekdays]:[], occurrences};
+      if (it) Object.assign(m.planItems.find(i=>i.id===it.id), data);
+      else {
+        const item = {id:uid(), ...data};
+        if (repeat){
+          item.ruleId = uid();
+          s.rules.push({id:item.ruleId, name, categoryId:item.categoryId, amount, type:item.type, weekdays:item.weekdays, ...(item.type==='monthly'?{dayOfMonth:dayOf(occurrences[0].date)}:{}), startMonth:ym, endMonth:'', active:true});
+          m.appliedRuleIds.push(item.ruleId);
+        }
+        m.planItems.push(item);
+      }
+      unlinkOrphans(m);
+    }));
+  });
+  drawPicker();
+}
+function draftTotal(){
+  const base = toSatang(draft.amount) || 0;
+  return sum([...draft.sel], d => draft.own[d] ? (toSatang(draft.own[d]) || 0) : base);
+}
+function drawTotal(){ const el = $('#ptotal'); if (el) el.innerHTML = `เลือก <strong>${draft.sel.size}</strong> วัน · รวม <strong>${money(draftTotal())}</strong>`; }
+function drawPicker(){
+  const open = $('#perDay') && $('#perDay').open;
+  const single = draft.type==='once'||draft.type==='monthly';
+  const wd = draft.type==='weekly'||draft.type==='custom';
+  keepFocus($('#picker'), ()=>$('#picker').innerHTML = (wd?`<p class="mut">เลือกวันประจำสัปดาห์</p><div class="cal">${WD.map((n,i)=>{ const ds = allDays(ym).filter(d=>weekdayOf(dateOf(ym,d))===i); return `<button type="button" data-act="wd" data-id="${i}" aria-pressed="${ds.every(d=>draft.sel.has(d))}">${n}</button>`; }).join('')}</div>`:'')
+    + `<p class="mut">${single?'แตะเลือก 1 วัน':'แตะเพื่อเลือก แตะซ้ำเพื่อยกเลิก'}</p>`
+    + calendar(d=>({pressed:draft.sel.has(d), act:'pick', text:draft.sel.has(d)?'✓':'', label:''}))
+    + `<p id="ptotal" aria-live="polite"></p>`
+    + (draft.sel.size?`<details id="perDay" ${open?'open':''}><summary style="min-height:44px">แก้จำนวนเงินรายวัน (เว้นว่าง = ยอดต่อครั้ง)</summary>${[...draft.sel].sort((a,b)=>a-b).map(d=>`<label>${showDate(dateOf(ym,d))}<input data-own="${d}" inputmode="decimal" autocomplete="off" value="${esc(draft.own[d]||'')}" placeholder="${esc(draft.amount||'0.00')}"></label>`).join('')}</details>`:''));
+  const r = $('#repeatRow'); if (r) r.hidden = !['daily','weekly','monthly'].includes(draft.type);
+  drawTotal();
+}
+function setType(type){
+  draft.type = type; draft.weekdays.clear();
+  if (type==='daily') draft.sel = new Set(allDays(ym));
+  else if (type==='weekly') draft.sel = new Set();
+  else if (type==='once'||type==='monthly') draft.sel = new Set([...draft.sel].slice(0,1));
+  drawPicker();
+}
+function pick(d){
+  if (draft.sel.has(d)) draft.sel.delete(d);
+  else { if (draft.type==='once'||draft.type==='monthly') draft.sel.clear(); draft.sel.add(d); }
+  drawPicker();
+}
+function pickWeekday(w){
+  const ds = allDays(ym).filter(d=>weekdayOf(dateOf(ym,d))===w);
+  const off = ds.every(d=>draft.sel.has(d));
+  ds.forEach(d=>off?draft.sel.delete(d):draft.sel.add(d));
+  off ? draft.weekdays.delete(w) : draft.weekdays.add(w);
+  drawPicker();
+}
+
+function ruleForm(id){
+  const r = state.rules.find(x=>x.id===id);
+  dialog('แก้ไขกฎ', empty('มีผลกับเดือนที่ยังไม่ได้สร้างเท่านั้น')
+    + `<label>ชื่อ<input name="title" maxlength="100" value="${esc(r.name)}"></label><label>หมวดหมู่<select name="cat">${catOptions(r.categoryId)}</select></label>`
+    + amountField('amount','จำนวนเงินต่อครั้ง',plain(r.amount))
+    + (r.type==='monthly'?`<label>วันที่ของเดือน (ถ้าเกินจะใช้วันสิ้นเดือน)<input name="dom" inputmode="numeric" value="${r.dayOfMonth}"></label>`:'')
+    + (r.type==='weekly'?`<fieldset><legend>วันประจำสัปดาห์</legend>${WD.map((n,i)=>`<label class="chk"><input type="checkbox" name="wd" value="${i}" ${r.weekdays.includes(i)?'checked':''}>${n}</label>`).join('')}</fieldset>`:'')
+    + `<label>เดือนสุดท้าย (เว้นว่าง = ไม่กำหนด)<input type="month" name="end" value="${r.endMonth||''}"></label><label class="chk"><input type="checkbox" name="active" ${r.active?'checked':''}>ใช้งานกฎนี้</label>`, f=>{
+    const name = f.title.value.trim(), amount = toSatang(f.amount.value), end = f.end.value;
+    const weekdays = [...$('#dlg').querySelectorAll('[name=wd]:checked')].map(x=>Number(x.value));
+    const dom = f.dom ? Number(f.dom.value) : 0;
+    if (!name || amount===null) return 'ใส่ชื่อและจำนวนเงินมากกว่า 0';
+    if (r.type==='weekly' && !weekdays.length) return 'เลือกอย่างน้อย 1 วัน';
+    if (r.type==='monthly' && !(Number.isInteger(dom) && dom>=1 && dom<=31)) return 'วันที่ต้องอยู่ระหว่าง 1–31';
+    if (end && !/^\d{4}-(0[1-9]|1[0-2])$/.test(end)) return 'เดือนต้องเป็นรูปแบบ YYYY-MM';
+    return done(commit((m,s)=>Object.assign(s.rules.find(x=>x.id===id), {name, categoryId:f.cat.value, amount, weekdays, endMonth:end, active:f.active.checked}, r.type==='monthly'?{dayOfMonth:dom}:{})));
+  });
+}
+
+function txForm(kind, tx, ref){
+  const m = view();
+  const item = ref && m.planItems.find(i=>i.id===ref.itemId);
+  const occ = item && item.occurrences.find(o=>o.id===ref.occurrenceId);
+  const linked = !!(occ || (tx && tx.planRef));
+  const init = tx || {date: occ ? occ.date : (today.startsWith(ym) ? today : dateOf(ym,1)), amount: occ?occ.amount:0, categoryId: item?item.categoryId:'', note: item?item.name:''};
+  dialog((tx?'แก้ไข':'บันทึก')+(kind==='income'?'รายรับ':'รายจ่าย'),
+    amountField('amount','จำนวนเงินจริง (บาท)',plain(init.amount))
+    + `<label>วันที่<input type="date" name="date" value="${init.date}" ${linked?`min="${dateOf(ym,1)}" max="${dateOf(ym,daysIn(ym))}"`:''}></label>`
+    + (kind==='expense'?`<label>หมวดหมู่<select name="cat">${catOptions(init.categoryId)}</select></label>`:'')
+    + `<label>รายละเอียด<input name="note" maxlength="200" autocomplete="off" value="${esc(init.note)}"></label>`, f=>{
+    const amount = toSatang(f.amount.value), date = f.date.value;
+    if (amount===null) return 'จำนวนเงินต้องมากกว่า 0 ทศนิยมไม่เกิน 2 ตำแหน่ง';
+    if (!/^\d{4}-\d\d-\d\d$/.test(date)) return 'เลือกวันที่';
+    const to = date.slice(0,7);
+    if (linked && to!==ym) return 'รายการจากแผนต้องอยู่ในเดือนเดียวกับแผน';
+    const rec = {id:tx?tx.id:uid(), kind, date, amount, categoryId:kind==='income'?'':f.cat.value, note:f.note.value.trim()};
+    const planRef = tx ? tx.planRef : (occ ? {itemId:item.id, occurrenceId:occ.id} : undefined);
+    if (planRef) rec.planRef = planRef;
+    if (occ && !tx && linkedTx(view(),occ.id)) return 'รายการแผนนี้บันทึกจ่ายแล้ว';
+    if (!planRef){
+      const twin = (state.months[to]||emptyMonth()).transactions.some(x=>x.id!==rec.id && x.kind===kind && x.date===date && x.amount===amount && x.categoryId===rec.categoryId);
+      if (twin && !confirm('มีรายการวันที่ ยอด และหมวดเดียวกันอยู่แล้ว อาจเป็นการบันทึกซ้ำ ต้องการบันทึกหรือไม่?')) return null;
+    }
+    // One write: remove from the viewed month, then add to the month of the new date.
+    const ok = commit((cur,s)=>{
+      const dest = s.months[to] || (s.months[to] = emptyMonth());
+      const i = cur.transactions.findIndex(x=>x.id===rec.id);
+      if (i>=0) cur.transactions.splice(i,1);
+      applyRules(s,to,dest);
+      dest.transactions.push(rec);
+    });
+    if (ok && to!==ym) toast('บันทึกไว้ในเดือน '+showMonth(to));
+    return done(ok);
+  });
+}
+
+function catForm(){
+  dialog('หมวดหมู่', state.categories.map(c=>`<div class="row"><div>${esc(c.name)}</div><div class="acts">${btn('renameCat','เปลี่ยนชื่อ',c.id)}${btn('delCat','ลบ',c.id,'del')}</div></div>`).join('')
+    + '<label>หมวดใหม่<input id="newCat" maxlength="50" autocomplete="off"></label>' + btn('addCat','เพิ่มหมวด'), null);
+}
+const catUsed = id => state.rules.some(r=>r.categoryId===id) || Object.values(state.months).some(m=>[...m.planItems,...m.transactions].some(x=>x.categoryId===id));
+const nameTaken = n => state.categories.some(c=>c.name===n);
+
+function download(text, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+async function importFile(file){
+  let next;
+  try { if (file.size > 5e6) throw new Error('ไฟล์ใหญ่เกิน 5 MB'); next = validate(JSON.parse(await file.text())); }
+  catch (e) { alert('นำเข้าไม่ได้ ข้อมูลเดิมไม่เปลี่ยน\n'+e.message); render(); return; }
+  if (!confirm(`แทนที่ข้อมูลทั้งหมดด้วยไฟล์นี้ (${Object.keys(next.months).length} เดือน) ข้อมูลปัจจุบันจะหายไป ต้องการดำเนินการหรือไม่?`)) return render();
+  if (persist(next)){ broken = null; openMonth(ym); toast('กู้คืนข้อมูลแล้ว'); }
+}
+
+const actions = {
+  prev:()=>openMonth(shiftMonth(ym,-1)), next:()=>openMonth(shiftMonth(ym,1)),
+  goto:id=>{ location.hash='overview'; openMonth(id); },
+  close:()=>$('#dlg').close(),
+  budget:budgetForm, plan:id=>planForm(id), cats:catForm, rule:ruleForm,
+  calday:id=>{ calDay = Number(id); render(); },
+  pick:id=>pick(Number(id)), wd:id=>pickWeekday(Number(id)),
+  delPlan:id=>{ if (confirm('ลบรายการแผนนี้? เงินจริงที่บันทึกแล้วจะยังอยู่')) commit(m=>{ m.planItems = m.planItems.filter(i=>i.id!==id); unlinkOrphans(m); }); },
+  delRule:id=>{ if (confirm('ลบกฎนี้? รายการที่สร้างไว้แล้วจะยังอยู่')) commit((m,s)=>s.rules = s.rules.filter(r=>r.id!==id)); },
+  copy:()=>{ const from = $('#copyFrom').value; let n = 0; if (commit(m=>n = copyPlan(state.months[from], m, ym))) toast(n ? `คัดลอกแล้ว ${n} รายการ` : 'ไม่มีรายการใหม่ให้คัดลอก'); },
+  addExp:()=>txForm('expense'), addInc:()=>txForm('income'),
+  fromPlan:id=>{ const [itemId,occurrenceId] = id.split('/'); txForm('expense', null, {itemId,occurrenceId}); },
+  editTx:id=>{ const t = view().transactions.find(x=>x.id===id); txForm(t.kind, t); },
+  delTx:id=>{ if (confirm('ลบรายการเงินจริงนี้?')) commit(m=>m.transactions = m.transactions.filter(t=>t.id!==id)); },
+  addCat:()=>{ const n = $('#newCat').value.trim(); if (!n || nameTaken(n)) return void($('#err').textContent='ใส่ชื่อที่ยังไม่ซ้ำ'); if (commit((m,s)=>s.categories.push({id:uid(),name:n}))) catForm(); },
+  renameCat:id=>{ const n = (prompt('ชื่อใหม่', catName(id))||'').trim().slice(0,50); if (!n || n===catName(id)) return; if (nameTaken(n)) return void($('#err').textContent='ชื่อซ้ำ'); if (commit((m,s)=>s.categories.find(c=>c.id===id).name=n)) catForm(); },
+  delCat:id=>{ if (catUsed(id) || state.categories.length===1) return void($('#err').textContent='ลบไม่ได้: หมวดนี้ถูกใช้อยู่ หรือเป็นหมวดสุดท้าย'); if (confirm('ลบหมวดนี้?') && commit((m,s)=>s.categories = s.categories.filter(c=>c.id!==id))) catForm(); },
+  export:()=>download(JSON.stringify(state,null,2), `budget-backup-${today}.json`),
+  exportRaw:()=>download(broken.raw, `budget-unreadable-${today}.json`),
+  reset:()=>{ if (confirm('ลบข้อมูลทั้งหมดในเครื่องนี้? กู้คืนไม่ได้ถ้าไม่มีไฟล์สำรอง') && confirm('ยืนยันอีกครั้ง: รีเซ็ตทั้งหมด?') && persist(newState())){ broken = null; render(); toast('รีเซ็ตแล้ว'); } }
+};
+document.addEventListener('click', e=>{
+  if (e.target.closest('[data-skip]')){ e.preventDefault(); $('#main').focus(); return; }
+  const b = e.target.closest('[data-act]');
+  if (b) actions[b.dataset.act](b.dataset.id);
+});
+document.addEventListener('change', e=>{
+  if (e.target.id==='ym') openMonth(e.target.value);
+  else if (e.target.id==='ptype') setType(e.target.value);
+  else if (e.target.id==='file' && e.target.files[0]) importFile(e.target.files[0]);
+});
+document.addEventListener('input', e=>{
+  if (e.target.name==='amount' && $('#picker')){ draft.amount = e.target.value; document.querySelectorAll('[data-own]').forEach(i=>i.placeholder = draft.amount||'0.00'); drawTotal(); }
+  else if (e.target.dataset.own){ draft.own[e.target.dataset.own] = e.target.value; drawTotal(); }
+});
+$('#dlg').addEventListener('close', ()=>$('#dlg').innerHTML='');
+addEventListener('hashchange', ()=>{ render(); scrollTo(0,0); });
+// Another tab saved: reload so this tab cannot overwrite newer data with stale state.
+addEventListener('storage', e=>{ if (e.key===KEY || e.key===null){ if ($('#dlg').open) $('#dlg').close(); load(); render(); } });
+load();
+openMonth(ym);
+</script>
+</body>
+</html>
